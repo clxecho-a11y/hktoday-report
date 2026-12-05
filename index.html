@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日港重點｜頻道週報</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<style>
+:root{--color-fg:#2b2620;--color-fg-muted:#7a6f62;--color-bg:#f6f1e9;--color-panel:#ffffff;--color-border-line:#e6dfd3;--color-ok:#006300;--color-warn:#734500;--color-bad:#8e2626;
+--font-anthropic-sans:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--font-anthropic-serif:"Noto Serif TC","Songti TC",Georgia,serif;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-pad-xl:28px;--cds-radius:10px;
+--cds-chart-axis:#d8cfc0;--cds-chart-muted:#c9c0b2;--cds-text-secondary:#7a6f62;--cds-surface-popover:#ffffff;--cds-border:#e6dfd3;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);-webkit-font-smoothing:antialiased}
+.hk-page{max-width:1120px;margin:0 auto;padding:24px 16px 40px}
+.dash-select{appearance:none;-webkit-appearance:none;font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg);background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:8px;padding:8px 34px 8px 12px;cursor:pointer;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237a6f62' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.hk-loading{text-align:center;color:var(--color-fg-muted);padding:40px}
+@media (max-width:600px){.hk-tabs{border-radius:18px}.hk-hero{padding:20px}.hk-tab{padding:6px 12px;font-size:14px}}
+
+.hk{color:var(--color-fg);font-family:var(--font-anthropic-sans);--hk-a:var(--hk-a1,var(--color-fg))}
+.hk-hero{position:relative;overflow:hidden;border-radius:calc(var(--cds-radius) * 2);padding:var(--cds-pad-xl) var(--cds-pad-xl) var(--cds-pad-lg);color:#fff;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--hk-a1,#d97757) 12%,#16120e) 0%,color-mix(in srgb,var(--hk-a1,#d97757) 45%,#16120e) 62%,var(--hk-a1,#d97757) 125%)}
+.hk-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.hk-top{position:relative;display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end;justify-content:space-between}
+.hk-eyebrow{display:inline-block;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);letter-spacing:.04em;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.hk-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title) * 1.25);margin:0 0 6px;color:#fff;line-height:1.2}
+.hk-hero .hk-muted{color:rgba(255,255,255,.78)}
+.hk-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.hk-summary{position:relative;font-size:var(--cds-font-size-heading);line-height:1.6;margin:var(--cds-gap-lg) 0 0;padding:var(--cds-pad-md) var(--cds-pad-lg);background:rgba(255,255,255,.12);border-left:4px solid #fff;border-radius:6px}
+.hk-weekbox{display:flex;flex-direction:column;gap:4px}
+.hk-weekbox .dash-select{background-color:#fff;color:#2b2620;border-color:transparent;font-weight:var(--cds-font-weight-medium)}
+.hk-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:var(--cds-gap-lg) 0 var(--cds-gap-lg);padding:6px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:999px;width:fit-content;max-width:100%}
+.hk-tab{background:none;border:0;border-radius:999px;padding:8px 16px;color:var(--color-fg-muted);cursor:pointer;font:inherit;font-size:var(--cds-font-size-body);transition:background .15s,color .15s}
+.hk-tab:hover{color:var(--color-fg);background:color-mix(in srgb,var(--hk-a) 10%,transparent)}
+.hk-tab[aria-selected="true"]{color:#fff;background:var(--hk-a);font-weight:var(--cds-font-weight-medium);box-shadow:0 2px 8px color-mix(in srgb,var(--hk-a) 35%,transparent)}
+.hk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--cds-gap-md)}
+.hk-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:calc(var(--cds-radius) * 1.5);padding:var(--cds-pad-lg)}
+.hk-kpi{position:relative;overflow:hidden;--c:var(--hk-a1,var(--color-fg));border-top:4px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.hk-c2{--c:var(--hk-a2,var(--color-fg))}.hk-c3{--c:var(--hk-a4,var(--color-fg))}.hk-c4{--c:var(--hk-a5,var(--color-fg))}
+.hk-c5{--c:var(--hk-a3,var(--color-fg))}.hk-c6{--c:var(--hk-a6,var(--color-fg))}.hk-c7{--c:var(--hk-a7,var(--color-fg))}.hk-c8{--c:var(--hk-a8,var(--color-fg))}
+.hk-lab{display:flex;align-items:center;gap:8px;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
+.hk-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;font-size:15px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.hk-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title) * 1.15);font-variant-numeric:tabular-nums;line-height:1.2;margin:10px 0 4px;color:var(--c,var(--color-fg))}
+.hk-delta{display:inline-block;margin-top:6px;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:999px}
+.hk-delta.hk-good{color:var(--color-ok);background:color-mix(in srgb,var(--color-ok) 12%,transparent)}
+.hk-delta.hk-bad{color:var(--color-bad);background:color-mix(in srgb,var(--color-bad) 12%,transparent)}
+.hk-h{display:flex;align-items:center;gap:10px;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-sm) 0 4px}
+.hk-h::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--hk-a1,var(--color-fg)),var(--hk-a2,var(--color-fg)))}
+.hk-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-sm) 16px}
+.hk-panel{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:calc(var(--cds-radius) * 1.5);padding:var(--cds-pad-lg)}
+.hk-ctrl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin:var(--cds-gap-sm) 0 var(--cds-gap-md)}
+.hk-chip{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:999px;padding:6px 14px;color:var(--color-fg-muted);cursor:pointer;font:inherit;font-size:var(--cds-font-size-caption);transition:all .15s}
+.hk-chip:hover{border-color:var(--hk-a);color:var(--color-fg)}
+.hk-chip[aria-pressed="true"]{color:#fff;background:var(--hk-a);border-color:var(--hk-a);font-weight:var(--cds-font-weight-medium)}
+.hk-chart{position:relative;width:100%;min-height:200px}
+.hk-chart svg{display:block;overflow:visible}
+.hk-chart svg text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.hk-chart svg text.hk-val{fill:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.hk-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);color:var(--color-fg);padding:4px 8px;border-radius:6px;font-size:var(--cds-font-size-caption);white-space:nowrap;opacity:0}
+.hk-twrap{overflow-x:auto;margin-top:var(--cds-gap-lg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.hk-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-caption)}
+.hk-table th,.hk-table td{padding:8px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.hk-table th:first-child,.hk-table td:first-child{text-align:left}
+.hk-table th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);background:color-mix(in srgb,var(--hk-a) 8%,var(--color-panel))}
+.hk-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--color-fg) 3%,transparent)}
+.hk-table tbody tr:first-child td{font-weight:var(--cds-font-weight-medium)}
+.hk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg)}
+.hk-ab-row{margin:0 0 var(--cds-gap-md)}
+.hk-ab-name{font-size:var(--cds-font-size-caption);margin-bottom:4px;font-weight:var(--cds-font-weight-medium)}
+.hk-ab-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px}
+.hk-ab-seg{display:flex;align-items:center;justify-content:center;font-size:var(--cds-font-size-caption);color:#fff;font-variant-numeric:tabular-nums;min-width:28px;font-weight:var(--cds-font-weight-medium)}
+.hk-status{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:var(--cds-font-size-caption);margin-top:var(--cds-gap-md)}
+.hk-badge{display:inline-block;font-weight:var(--cds-font-weight-medium);padding:2px 10px;border-radius:999px;text-align:center}
+.hk-b-done{color:var(--color-ok);background:color-mix(in srgb,var(--color-ok) 14%,transparent)}
+.hk-b-run{color:var(--color-warn);background:color-mix(in srgb,var(--color-warn) 14%,transparent)}
+.hk-b-none{color:var(--color-fg-muted);background:color-mix(in srgb,var(--color-fg) 8%,transparent)}
+.hk-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--cds-gap-md)}
+.hk-ins-card{border-radius:calc(var(--cds-radius) * 1.5);padding:var(--cds-pad-lg);border:1px solid var(--color-border-line);border-left:5px solid var(--k);background:color-mix(in srgb,var(--k) 7%,var(--color-panel))}
+.hk-ins-card.hk-k-problem{--k:var(--color-bad)}
+.hk-ins-card.hk-k-concl{--k:var(--hk-a2,var(--color-fg))}
+.hk-ins-card.hk-k-advice{--k:var(--color-ok)}
+.hk-ins-kind{display:inline-flex;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);margin-bottom:6px;color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent);padding:2px 10px;border-radius:999px}
+.hk-ins-title{font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-body);margin-bottom:6px}
+.hk-ins-text{line-height:1.7}
+.hk-foot{margin-top:var(--cds-gap-xl);text-align:center}
+@media print{.hk-tabs,.hk-ctrl{display:none}.hk section{break-before:page}}
+</style>
+<script>
+(function () {
+  var C = ['#d97757', '#3d3929', '#c2b280', '#788c5d', '#6a9bcc', '#8b5d7d', '#c9952b', '#5f6b73'];
+  var S = {data: null, draws: {}, calcs: {}, failed: false};
+  window.dash = {
+    colors: C,
+    data: function (id) {
+      if (S.failed) return {status: 'error', data: []};
+      if (!S.data) return {status: 'loading', data: []};
+      var c = S.calcs[id];
+      if (c) return {status: 'ok', data: c.fn.apply(null, c.inputs.map(function (i) { return S.data[i] || []; }))};
+      return S.data[id] ? {status: 'ok', data: S.data[id]} : {status: 'error', data: []};
+    },
+    draw: function (name, fn) {
+      if (fn) S.draws[name] = fn;
+      var f = S.draws[name];
+      if (!f || !(S.data || S.failed)) return;
+      document.querySelectorAll('[data-draw="' + name + '"]').forEach(function (el) {
+        if (el.closest('[hidden]')) return;
+        try { f(el); } catch (e) { console.error(name, e); }
+      });
+    },
+    calc: function (id, o) { S.calcs[id] = o; },
+    setLink: function (id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} },
+    onData: function () {},
+  };
+  window.__hkStart = function () {
+    fetch('data.json?v=' + Date.now()).then(function (r) { return r.json(); })
+      .then(function (d) { S.data = d; })
+      .catch(function () { S.failed = true; })
+      .then(function () {
+        Object.keys(S.draws).forEach(function (n) { dash.draw(n); });
+        var u = document.getElementById('updated');
+        if (u && S.data && S.data._updated) u.textContent = '最後更新：' + S.data._updated + '（美東）';
+      });
+    var t;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { Object.keys(S.draws).forEach(function (n) { dash.draw(n); }); }, 150); });
+  };
+})();
+</script>
+</head>
+<body>
+<div class="hk-page">
+
+
+<div class="hk">
+ <div class="hk-hero" id="hero">
+  <div class="hk-top">
+    <div>
+      <span class="hk-eyebrow">📺 YouTube 頻道週報</span>
+      <h1 class="hk-title" id="title">今日港重點｜頻道週報</h1>
+      <div class="hk-muted">@HKTodayFocus　｜　本頁所有時間均為美東時間（ET）　｜　資料來源：YouTube Studio</div>
+    </div>
+    <label class="hk-weekbox" id="week-picker">
+      <span class="hk-muted">選擇週次（週一至週日）</span>
+      <select class="dash-select" data-draw="week-sel" aria-label="選擇週次" data-source="kpi"></select>
+    </label>
+  </div>
+  <p class="hk-summary" id="summary"><span data-draw="summary" class="dash-skeleton" data-source="insights" data-field="text">—</span></p>
+ </div>
+
+  <div class="hk-tabs" role="tablist" id="tabs">
+    <button class="hk-tab" role="tab" data-tab="overview" aria-selected="true">總覽</button>
+    <button class="hk-tab" role="tab" data-tab="daily" aria-selected="false">每日走勢</button>
+    <button class="hk-tab" role="tab" data-tab="videos" aria-selected="false">影片比較</button>
+    <button class="hk-tab" role="tab" data-tab="audience" aria-selected="false">觀眾</button>
+    <button class="hk-tab" role="tab" data-tab="retention" aria-selected="false">留人與 A/B 測試</button>
+    <button class="hk-tab" role="tab" data-tab="insights" aria-selected="false">問題・結論・建議</button>
+  </div>
+
+  <section id="overview" data-section>
+    <div class="hk-grid">
+      <div class="hk-card hk-kpi" id="card-views"><div class="hk-lab"><span class="hk-ico">👁️</span>觀看次數</div><div class="hk-big dash-skeleton" data-draw="kpi" data-source="kpi" data-field="views">—</div><div class="hk-delta" data-draw="delta" data-key="views" data-source="kpi_change" data-field="change_pct"></div></div>
+      <div class="hk-card hk-kpi hk-c2" id="card-watch"><div class="hk-lab"><span class="hk-ico">⏱️</span>觀看時間（小時）</div><div class="hk-big dash-skeleton" data-draw="kpi" data-source="kpi" data-field="watch_hours">—</div><div class="hk-muted">平均每次 <span data-draw="kpi" data-source="kpi" data-field="avg_view_time">—</span></div><div class="hk-delta" data-draw="delta" data-key="watch_hours" data-source="kpi_change" data-field="change_pct"></div></div>
+      <div class="hk-card hk-kpi hk-c3" id="card-subs"><div class="hk-lab"><span class="hk-ico">👥</span>訂閱淨增</div><div class="hk-big dash-skeleton" data-draw="kpi" data-source="kpi" data-field="subs_net">—</div><div class="hk-muted">新增 <span data-draw="kpi" data-source="kpi" data-field="subs_gained">—</span>　流失 <span data-draw="kpi" data-source="kpi" data-field="subs_lost">—</span></div><div class="hk-delta" data-draw="delta" data-key="subs_net" data-source="kpi_change" data-field="change_pct"></div></div>
+      <div class="hk-card hk-kpi hk-c4" id="card-ctr"><div class="hk-lab"><span class="hk-ico">🎯</span>點擊率</div><div class="hk-big dash-skeleton" data-draw="kpi" data-source="kpi" data-field="ctr">—</div><div class="hk-muted">曝光 <span data-draw="kpi" data-source="kpi" data-field="impressions">—</span> 次</div><div class="hk-delta" data-draw="delta" data-key="ctr" data-source="kpi_change" data-field="change_pct"></div></div>
+    </div>
+    <div class="hk-grid" style="margin-top:var(--cds-gap-md)">
+      <div class="hk-card hk-kpi hk-c5" id="card-top"><div class="hk-lab"><span class="hk-ico">🔥</span>觀看最多的影片佔全週觀看</div><div class="hk-big dash-skeleton" data-draw="kpi" data-source="kpi" data-field="top_video_view_pct">—</div><div class="hk-muted">「<span data-draw="kpi" data-source="kpi" data-field="top_video">—</span>」</div></div>
+      <div class="hk-card hk-kpi hk-c6" id="card-newv"><div class="hk-lab"><span class="hk-ico">✨</span>新觀眾帶來的觀看</div><div class="hk-big dash-skeleton" data-draw="kpi" data-source="kpi" data-field="new_viewer_view_pct">—</div></div>
+      <div class="hk-card hk-kpi hk-c7" id="card-monthly"><div class="hk-lab"><span class="hk-ico">📅</span>每月觀眾（讀取當下的近 28 天）</div><div class="hk-big dash-skeleton" data-draw="kpi" data-source="kpi" data-field="monthly_audience">—</div></div>
+      <div class="hk-card hk-kpi hk-c8" id="card-eng"><div class="hk-lab"><span class="hk-ico">💬</span>互動</div><div style="margin-top:12px;line-height:2;font-variant-numeric:tabular-nums">讚 <span data-draw="kpi" data-source="kpi" data-field="likes">—</span>　留言 <span data-draw="kpi" data-source="kpi" data-field="comments">—</span>　分享 <span data-draw="kpi" data-source="kpi" data-field="shares">—</span></div></div>
+    </div>
+  </section>
+
+  <section id="daily" data-section hidden>
+    <h2 class="hk-h" id="daily-title">每日走勢</h2>
+    <p class="hk-sub">每天以美東 03:00 換日。可以選看全頻道或單支影片。</p>
+    <div class="hk-ctrl" id="daily-controls">
+      <select class="dash-select" id="daily-metric" aria-label="指標">
+        <option value="views">觀看次數</option>
+        <option value="watch_hours">觀看時間（小時）</option>
+        <option value="subs_net">訂閱淨增</option>
+        <option value="ctr">點擊率</option>
+        <option value="impressions">曝光次數</option>
+      </select>
+      <select class="dash-select" data-draw="daily-video" aria-label="影片" data-source="videos"></select>
+    </div>
+    <div class="hk-panel"><div class="hk-chart" id="daily-chart" data-draw="daily-chart" data-source="daily video_daily"></div></div>
+  </section>
+
+  <section id="videos" data-section hidden>
+    <h2 class="hk-h" id="videos-title">各支影片比較</h2>
+    <p class="hk-sub">本週有縮圖曝光的影片；各支上架天數不同，累計數字不是同等條件比較。</p>
+    <div class="hk-ctrl" id="video-controls">
+      <select class="dash-select" id="video-metric" aria-label="比較指標">
+        <option value="views">觀看次數</option>
+        <option value="avg_view_sec">平均觀看時長</option>
+        <option value="avg_pct_viewed">平均觀看百分比</option>
+        <option value="ctr">點擊率</option>
+        <option value="impressions">曝光次數</option>
+        <option value="watch_hours">觀看時間（小時）</option>
+        <option value="subs_net">訂閱淨增</option>
+        <option value="likes">讚</option>
+        <option value="comments">留言</option>
+        <option value="shares">分享</option>
+      </select>
+    </div>
+    <div class="hk-panel"><div class="hk-chart" id="video-chart" data-draw="video-chart" data-source="videos"></div></div>
+    <div class="hk-twrap" id="video-table-wrap">
+      <table class="hk-table" data-source="videos" data-row-key="week,video_id" id="video-table">
+        <thead><tr>
+          <th data-field="short_name">影片</th><th data-field="views">觀看</th><th data-field="avg_view_time">平均時長</th><th data-field="avg_pct_viewed">觀看百分比</th><th data-field="ctr">點擊率</th><th data-field="impressions">曝光</th><th data-field="subs_net">訂閱淨增</th><th data-field="likes">讚</th><th data-field="comments">留言</th><th data-field="shares">分享</th>
+        </tr></thead>
+        <tbody data-draw="video-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="audience" data-section hidden>
+    <h2 class="hk-h" id="audience-title">觀眾</h2>
+    <p class="hk-sub">各項目佔本週觀看次數的比例。</p>
+    <div class="hk-ctrl" id="aud-controls">
+      <button class="hk-chip" data-kind="流量來源" aria-pressed="true">流量來源</button>
+      <button class="hk-chip" data-kind="地區" aria-pressed="false">地區</button>
+      <button class="hk-chip" data-kind="年齡" aria-pressed="false">年齡</button>
+      <button class="hk-chip" data-kind="性別" aria-pressed="false">性別</button>
+      <button class="hk-chip" data-kind="新舊觀眾" aria-pressed="false">新舊觀眾</button>
+    </div>
+    <div class="hk-panel"><div class="hk-chart" id="aud-chart" data-draw="aud-chart" data-source="audience"></div></div>
+  </section>
+
+  <section id="retention" data-section hidden>
+    <div class="hk-two">
+      <div id="ret-block">
+        <h2 class="hk-h" id="ret-title">開頭留人：30 秒時仍在看的比例</h2>
+        <p class="hk-sub">期間是各支發布後到讀取時。</p>
+        <div class="hk-panel"><div class="hk-chart" id="ret-chart" data-draw="ret-chart" data-source="videos"></div></div>
+      </div>
+      <div id="ab-block">
+        <h2 class="hk-h" id="ab-title">A/B 測試：各版本觀看時間佔比</h2>
+        <p class="hk-sub">讀取時間：<span data-draw="ab-read" data-source="ab" data-field="read_et">—</span>（美東）</p>
+        <div class="hk-panel"><div id="ab-chart" data-draw="ab-chart" data-source="ab"></div>
+        <div class="hk-status" id="ab-status">
+          <span class="hk-badge hk-b-done">已測完</span><span data-draw="ab-status" data-status="已測完" data-source="videos" data-field="ab_status">—</span>
+          <span class="hk-badge hk-b-run">測試中</span><span data-draw="ab-status" data-status="測試中" data-source="videos" data-field="ab_status">—</span>
+          <span class="hk-badge hk-b-none">沒測試</span><span data-draw="ab-status" data-status="沒測試" data-source="videos" data-field="ab_status">—</span>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="insights" data-section hidden>
+    <h2 class="hk-h" id="insights-title">問題・結論・建議</h2>
+    <p class="hk-sub">根據本週數據整理；建議是分析後的做法提案，不是保證結果。</p>
+    <div class="hk-ctrl" id="ins-controls">
+      <button class="hk-chip" data-ikind="" aria-pressed="true">全部</button>
+      <button class="hk-chip" data-ikind="問題" aria-pressed="false">⚠️ 問題</button>
+      <button class="hk-chip" data-ikind="結論" aria-pressed="false">📌 結論</button>
+      <button class="hk-chip" data-ikind="建議" aria-pressed="false">💡 建議</button>
+    </div>
+    <div class="hk-ins" id="ins-list" data-draw="ins-list" data-source="insights"></div>
+  </section>
+  <p class="hk-muted hk-foot" id="foot">本頁所有時間均為美東時間（ET）　｜　資料來源：YouTube Studio　｜　每週一下午 2:00 更新<br><span id="updated"></span></p>
+</div>
+
+<script>
+window.HK = window.HK || {week: null, dmetric: 'views', dvideo: '', vmetric: 'views', akind: '流量來源', ikind: ''};
+document.querySelectorAll('.hk').forEach((root) => dash.colors.slice(0, 8).forEach((c, i) => root.style.setProperty('--hk-a' + (i + 1), c)));
+const int = d3.format(',');
+HK.f = {
+  int: (v) => v == null ? '—' : int(v),
+  pct: (v) => v == null ? '—' : d3.format('.1f')(v) + '%',
+  hrs: (v) => v == null ? '—' : d3.format(',.1f')(v),
+  sec: (v) => v == null ? '—' : Math.floor(v / 60) + ':' + String(Math.round(v % 60)).padStart(2, '0'),
+  signed: (v) => v == null ? '—' : (v > 0 ? '+' : '') + int(v),
+  short: (v) => v == null ? '' : Math.abs(v) >= 10000 ? d3.format('.3~s')(v).replace('k', 'K') : int(v),
+};
+HK.metric = {
+  views: {label: '觀看次數', f: HK.f.int}, watch_hours: {label: '觀看時間（小時）', f: HK.f.hrs},
+  avg_view_sec: {label: '平均觀看時長', f: HK.f.sec}, avg_pct_viewed: {label: '平均觀看百分比', f: HK.f.pct},
+  ctr: {label: '點擊率', f: HK.f.pct}, impressions: {label: '曝光次數', f: HK.f.int}, subs_net: {label: '訂閱淨增', f: HK.f.signed},
+  likes: {label: '讚', f: HK.f.int}, comments: {label: '留言', f: HK.f.int}, shares: {label: '分享', f: HK.f.int},
+  still_watching_30s_pct: {label: '30 秒仍在看', f: HK.f.pct},
+};
+HK.field = {views: HK.f.int, watch_hours: HK.f.hrs, subs_net: HK.f.signed, subs_gained: HK.f.int, subs_lost: HK.f.int,
+  ctr: HK.f.pct, impressions: HK.f.int, top_video_view_pct: HK.f.pct, new_viewer_view_pct: HK.f.pct,
+  likes: HK.f.int, comments: HK.f.int, shares: HK.f.int};
+HK.weeks = () => { const k = dash.data('kpi'); return k.status === 'ok' ? [...new Set(k.data.map((r) => r.week))].sort() : []; };
+HK.cur = () => { const w = HK.weeks(); if (!w.length) return null; return HK.week && w.includes(HK.week) ? HK.week : w[w.length - 1]; };
+HK.md = (d) => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
+HK.rows = (id) => { const s = dash.data(id); const w = HK.cur(); return s.status === 'ok' ? s.data.filter((r) => r.week === w) : []; };
+HK.names = ['week-sel', 'summary', 'kpi', 'delta', 'daily-video', 'daily-chart', 'video-chart', 'video-table', 'aud-chart', 'ret-chart', 'ab-chart', 'ab-status', 'ab-read', 'ins-list'];
+HK.redraw = () => HK.names.forEach((n) => dash.draw(n));
+HK.cut = (s, n) => s && s.length > n ? s.slice(0, n) + '…' : (s || '');
+HK.empty = (el, st) => { el.replaceChildren(); el.textContent = st === 'error' ? '這部分的數據讀取失敗' : '—'; };
+
+HK.hbar = (el, rows, o) => {
+  el.replaceChildren();
+  const W = Math.max(260, el.clientWidth || 320), bh = 22, gap = 8, H = rows.length * (bh + gap);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+  const probe = svg.append('g');
+  let lw = 0;
+  rows.forEach((r) => { const t = probe.append('text').text(r.label); lw = Math.max(lw, t.node().getComputedTextLength()); });
+  probe.remove();
+  lw = Math.min(lw + 10, W * 0.42);
+  const vw = 70;
+  const max = d3.max(rows, (r) => r.value) || 1, min = Math.min(0, d3.min(rows, (r) => r.value));
+  const x = d3.scaleLinear().domain([min, max]).range([0, Math.max(20, W - lw - vw)]);
+  const top = d3.max(rows, (r) => r.value);
+  const g = svg.selectAll('g.hk-r').data(rows).join('g').attr('class', 'hk-r').attr('transform', (d, i) => `translate(0,${i * (bh + gap)})`);
+  g.append('text').attr('x', lw - 8).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => d.label);
+  g.append('rect').attr('x', (d) => lw + x(Math.min(0, d.value))).attr('width', (d) => Math.max(1, Math.abs(x(d.value) - x(0)))).attr('height', bh).attr('rx', 6)
+    .style('fill', (d) => d.value === top && o.hi !== false ? dash.colors[0] : dash.colors[1]).style('opacity', (d, i) => d.value === top ? 1 : Math.max(0.45, 0.9 - i * 0.07));
+  g.append('text').attr('x', (d) => lw + x(Math.max(0, d.value)) + 6).attr('y', bh / 2).attr('dy', '0.35em').attr('class', 'hk-val').text((d) => o.f(d.value));
+};
+
+HK.vbar = (el, rows, o) => {
+  el.replaceChildren();
+  const W = Math.max(260, el.clientWidth || 320), H = 260, m = {t: 22, r: 4, b: 26, l: 4};
+  const x = d3.scaleBand().domain(rows.map((r) => r.label)).range([m.l, W - m.r]).padding(0.25);
+  const lo = Math.min(0, d3.min(rows, (r) => r.value)), hi = Math.max(0, d3.max(rows, (r) => r.value)) || 1;
+  const y = d3.scaleLinear().domain([lo, hi]).range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  const tip = d3.select(el).append('div').attr('class', 'hk-tip');
+  svg.selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.label)).attr('width', x.bandwidth())
+    .attr('y', (d) => y(Math.max(0, d.value))).attr('height', (d) => Math.max(1, Math.abs(y(d.value) - y(0)))).attr('rx', 6)
+    .style('fill', (d) => d.value === hi ? dash.colors[0] : dash.colors[1])
+    .on('pointerenter pointermove', (ev, d) => {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('opacity', 1).text(d.label + '：' + o.f(d.value)).style('left', Math.max(0, Math.min(px + 10, W - 150)) + 'px').style('top', Math.max(0, py - 34) + 'px');
+    })
+    .on('pointerleave', () => tip.style('opacity', 0));
+  svg.selectAll('text.hk-v').data(rows).join('text').attr('class', 'hk-v hk-val').attr('x', (d) => x(d.label) + x.bandwidth() / 2)
+    .attr('y', (d) => y(Math.max(0, d.value)) - 5).attr('text-anchor', 'middle').text((d) => o.short(d.value));
+  svg.selectAll('text.hk-l').data(rows).join('text').attr('class', 'hk-l').attr('x', (d) => x(d.label) + x.bandwidth() / 2)
+    .attr('y', H - 8).attr('text-anchor', 'middle').text((d) => d.label);
+};
+
+dash.calc('kpi_change', {
+  inputs: ['kpi'],
+  title: '和前一週相比',
+  description: '本週數字比前一週增減的百分比；前一週沒有觀看時不計算。',
+  fn: (kpi) => {
+    const out = [];
+    kpi.forEach((r) => ['views', 'watch_hours', 'subs_net', 'ctr'].forEach((f) => {
+      const p = r['prev_' + f];
+      if (p != null && p !== 0 && r[f] != null) out.push({week: r.week, field: f, change_pct: Math.round((r[f] - p) / Math.abs(p) * 1000) / 10});
+    }));
+    return out;
+  },
+});
+
+dash.draw('week-sel', (sel) => {
+  const k = dash.data('kpi');
+  const ws = HK.weeks();
+  sel.replaceChildren(...ws.slice().reverse().map((w) => {
+    const r = k.data.find((x) => x.week === w);
+    return new Option(w.slice(0, 4) + ' 年 ' + HK.md(w) + ' – ' + HK.md(r && r.week_end), w);
+  }));
+  sel.value = HK.cur() || '';
+  sel.onchange = () => { HK.week = sel.value; HK.redraw(); };
+});
+
+dash.draw('summary', (el) => {
+  const s = dash.data('insights');
+  if (s.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  const w = HK.cur();
+  const r = HK.rows('insights').find((x) => x.kind === '摘要');
+  el.setAttribute('data-where', 'week=' + w + '&kind=' + encodeURIComponent('摘要'));
+  el.textContent = r ? r.text : '—';
+});
+
+dash.draw('kpi', (el) => {
+  const s = dash.data('kpi');
+  if (s.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  const f = el.getAttribute('data-field');
+  const w = HK.cur();
+  const r = s.status === 'ok' && s.data.find((x) => x.week === w);
+  if (!r) { el.textContent = '—'; return; }
+  el.setAttribute('data-where', 'week=' + w);
+  const fmt = HK.field[f];
+  el.textContent = fmt ? fmt(r[f]) : (r[f] == null ? '—' : String(r[f]));
+});
+
+dash.draw('delta', (el) => {
+  const c = dash.data('kpi_change');
+  const key = el.getAttribute('data-key');
+  const w = HK.cur();
+  const r = c.status === 'ok' && (c.data || []).find((x) => x.week === w && x.field === key);
+  el.replaceChildren();
+  if (!r) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.setAttribute('data-where', 'week=' + w + '&field=' + key);
+  el.className = 'hk-delta ' + (r.change_pct >= 0 ? 'hk-good' : 'hk-bad');
+  el.textContent = (r.change_pct >= 0 ? '▲ ' : '▼ ') + Math.abs(r.change_pct) + '%　比前一週';
+});
+
+dash.draw('daily-video', (sel) => {
+  const vids = HK.rows('videos').filter((v) => v.impressions).sort((a, b) => b.views - a.views);
+  sel.replaceChildren(new Option('全頻道', ''), ...vids.map((v) => new Option(v.short_name, v.video_id)));
+  if (HK.dvideo && !vids.some((v) => v.video_id === HK.dvideo)) HK.dvideo = '';
+  sel.value = HK.dvideo;
+  sel.onchange = () => { HK.dvideo = sel.value; dash.draw('daily-chart'); };
+});
+
+dash.draw('daily-chart', (el) => {
+  const id = HK.dvideo ? 'video_daily' : 'daily';
+  const s = dash.data(id);
+  if (s.status !== 'ok') { HK.empty(el, s.status); return; }
+  const m = HK.metric[HK.dmetric];
+  const rows = HK.rows(id).filter((r) => !HK.dvideo || r.video_id === HK.dvideo).filter((r) => r[HK.dmetric] != null)
+    .sort((a, b) => a.date < b.date ? -1 : 1).map((r) => ({label: HK.md(r.date), value: r[HK.dmetric]}));
+  if (!rows.length) { HK.empty(el); return; }
+  HK.vbar(el, rows, {f: m.f, short: HK.dmetric === 'ctr' ? HK.f.pct : HK.dmetric === 'watch_hours' ? HK.f.hrs : HK.f.short, aria: '每日' + m.label});
+});
+
+dash.draw('video-chart', (el) => {
+  const s = dash.data('videos');
+  if (s.status !== 'ok') { HK.empty(el, s.status); return; }
+  const m = HK.metric[HK.vmetric];
+  const rows = HK.rows('videos').filter((v) => v.impressions && v[HK.vmetric] != null)
+    .map((v) => ({label: HK.cut(v.short_name, 10), value: v[HK.vmetric]})).sort((a, b) => b.value - a.value);
+  if (!rows.length) { HK.empty(el); return; }
+  HK.hbar(el, rows, {f: m.f, aria: '各支影片的' + m.label});
+});
+
+dash.draw('video-table', (tb) => {
+  const vids = HK.rows('videos').filter((v) => v.impressions).sort((a, b) => b.views - a.views);
+  tb.replaceChildren(...vids.map((v) => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', v.week + ',' + v.video_id);
+    [v.short_name, HK.f.int(v.views), v.avg_view_time || '—', HK.f.pct(v.avg_pct_viewed), HK.f.pct(v.ctr), HK.f.int(v.impressions),
+      HK.f.signed(v.subs_net), HK.f.int(v.likes), HK.f.int(v.comments), HK.f.int(v.shares)].forEach((t, i) => {
+      const td = document.createElement('td'); td.textContent = t; if (i === 0) td.title = v.title; tr.append(td);
+    });
+    return tr;
+  }));
+});
+
+dash.draw('aud-chart', (el) => {
+  const s = dash.data('audience');
+  if (s.status !== 'ok') { HK.empty(el, s.status); return; }
+  let rows = HK.rows('audience').filter((r) => r.kind === HK.akind && r.view_pct != null).sort((a, b) => a.order - b.order);
+  if (HK.akind === '地區' || HK.akind === '流量來源') rows = rows.slice(0, 8);
+  if (!rows.length) { HK.empty(el); return; }
+  HK.hbar(el, rows.map((r) => ({label: r.label, value: r.view_pct})), {f: HK.f.pct, aria: HK.akind + '佔觀看比例'});
+});
+
+dash.draw('ret-chart', (el) => {
+  const s = dash.data('videos');
+  if (s.status !== 'ok') { HK.empty(el, s.status); return; }
+  const rows = HK.rows('videos').filter((v) => v.still_watching_30s_pct != null)
+    .map((v) => ({label: HK.cut(v.short_name, 10), value: v.still_watching_30s_pct})).sort((a, b) => b.value - a.value);
+  if (!rows.length) { HK.empty(el); return; }
+  HK.hbar(el, rows, {f: HK.f.pct, aria: '各支影片 30 秒時仍在看的比例'});
+});
+
+dash.draw('ab-chart', (el) => {
+  const s = dash.data('ab');
+  el.replaceChildren();
+  if (s.status !== 'ok') { HK.empty(el, s.status); return; }
+  const rows = HK.rows('ab');
+  const by = d3.group(rows, (r) => r.video_id);
+  if (!by.size) { el.textContent = '—'; return; }
+  by.forEach((vs, vid) => {
+    const box = document.createElement('div'); box.className = 'hk-ab-row';
+    const name = document.createElement('div'); name.className = 'hk-ab-name';
+    name.textContent = vs[0].short_name + '（' + (vs[0].status || '') + '）';
+    const bar = document.createElement('div'); bar.className = 'hk-ab-bar';
+    bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', vs[0].short_name + ' A/B 各版本佔比');
+    vs.forEach((v, i) => {
+      const seg = document.createElement('div'); seg.className = 'hk-ab-seg';
+      seg.style.flex = String(v.watch_time_share_pct || 0);
+      seg.style.background = v.winner ? dash.colors[0] : [dash.colors[1], dash.colors[2], dash.colors[4]][i % 3];
+      seg.setAttribute('data-source', 'ab'); seg.setAttribute('data-field', 'watch_time_share_pct');
+      seg.setAttribute('data-where', 'week=' + v.week + '&video_id=' + vid + '&variant=' + encodeURIComponent(v.variant));
+      seg.textContent = HK.f.pct(v.watch_time_share_pct);
+      bar.append(seg);
+    });
+    box.append(name, bar); el.append(box);
+  });
+});
+
+dash.draw('ab-status', (el) => {
+  const st = el.getAttribute('data-status');
+  const names = HK.rows('videos').filter((v) => v.impressions && v.ab_status === st).map((v) => v.short_name);
+  el.textContent = names.length ? names.join('、') : '—';
+});
+
+dash.draw('ab-read', (el) => {
+  const r = HK.rows('ab')[0];
+  if (!r || !r.read_et) { el.textContent = '—'; return; }
+  el.setAttribute('data-where', 'week=' + r.week + '&video_id=' + r.video_id + '&variant=' + encodeURIComponent(r.variant));
+  el.textContent = HK.md(r.read_et.slice(0, 10)) + ' ' + r.read_et.slice(11, 16);
+});
+
+dash.draw('ins-list', (el) => {
+  const s = dash.data('insights');
+  el.replaceChildren();
+  if (s.status !== 'ok') { HK.empty(el, s.status); return; }
+  const cls = {'問題': 'hk-k-problem', '結論': 'hk-k-concl', '建議': 'hk-k-advice'};
+  const order = {'問題': 0, '結論': 1, '建議': 2};
+  const rows = HK.rows('insights').filter((r) => r.kind !== '摘要' && (!HK.ikind || r.kind === HK.ikind))
+    .sort((a, b) => (order[a.kind] - order[b.kind]) || (a.order - b.order));
+  if (!rows.length) { el.textContent = '—'; return; }
+  rows.forEach((r) => {
+    const c = document.createElement('div'); c.className = 'hk-ins-card ' + (cls[r.kind] || '');
+    const k = document.createElement('div'); k.className = 'hk-ins-kind'; k.textContent = ({'問題': '⚠️ ', '結論': '📌 ', '建議': '💡 '}[r.kind] || '') + r.kind;
+    const t = document.createElement('div'); t.className = 'hk-ins-title'; t.textContent = r.title;
+    const p = document.createElement('div'); p.className = 'hk-ins-text'; p.textContent = r.text;
+    p.setAttribute('data-source', 'insights'); p.setAttribute('data-field', 'text'); p.setAttribute('data-where', 'week=' + r.week + '&order=' + r.order);
+    c.append(k, t, p); el.append(c);
+  });
+});
+</script>
+
+<script>
+(() => {
+  const tabs = () => document.querySelectorAll('.hk-tab');
+  const secs = () => document.querySelectorAll('[data-section]');
+  const open = (id) => {
+    let found = false;
+    secs().forEach((s) => { if (s.id === id) found = true; });
+    if (!found) id = 'overview';
+    tabs().forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === id ? 'true' : 'false'));
+    secs().forEach((s) => { s.hidden = s.id !== id; });
+    dash.setLink(id);
+    window.HK && HK.redraw();
+  };
+  tabs().forEach((t) => t.addEventListener('click', () => open(t.dataset.tab)));
+  const h = (location.hash || '').slice(1);
+  if (h) open(h);
+
+  document.querySelectorAll('#daily-metric').forEach((s) => { s.value = HK.dmetric; s.addEventListener('change', () => { HK.dmetric = s.value; dash.draw('daily-chart'); }); });
+  document.querySelectorAll('#video-metric').forEach((s) => { s.value = HK.vmetric; s.addEventListener('change', () => { HK.vmetric = s.value; dash.draw('video-chart'); }); });
+  document.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => {
+    HK.akind = b.dataset.kind;
+    document.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    dash.draw('aud-chart');
+  }));
+  document.querySelectorAll('[data-ikind]').forEach((b) => b.addEventListener('click', () => {
+    HK.ikind = b.dataset.ikind;
+    document.querySelectorAll('[data-ikind]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    dash.draw('ins-list');
+  }));
+
+  let was = null;
+  window.addEventListener('beforeprint', () => {
+    if (was) return;
+    was = [...secs()].map((s) => s.hidden);
+    secs().forEach((s) => { s.hidden = false; });
+    HK.redraw();
+  });
+  window.addEventListener('afterprint', () => {
+    if (!was) return;
+    secs().forEach((s, i) => { s.hidden = was[i]; });
+    was = null;
+  });
+})();
+</script>
+
+</div>
+<script>window.__hkStart();</script>
+</body>
+</html>
